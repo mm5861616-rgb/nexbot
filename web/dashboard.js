@@ -8,7 +8,7 @@
   const NAV = [
     { group: 'Server', items: ['overview', 'welcome', 'tickets', 'support', 'team', 'verification', 'protection', 'moderation'] },
     { group: 'Community', items: ['suggestions', 'giveaways', 'serverstats', 'privatevoice', 'rewards', 'news', 'social'] },
-    { group: 'Sonstiges', items: ['register', 'logging', 'branding', 'premium'] },
+    { group: 'Sonstiges', items: ['say', 'register', 'logging', 'branding', 'premium'] },
     { group: 'Administration', items: ['staff'] },
   ];
 
@@ -30,6 +30,7 @@
     social: { title: 'Social Media', icon: '📺', desc: 'YouTube- und Twitch-Benachrichtigungen.' },
     register: { title: 'Registrierung', icon: '🪪', desc: 'Mitglieder registrieren sich mit Namen und bekommen eine Rolle.' },
     logging: { title: 'Logging', icon: '📋', desc: 'Mitglieder-, Nachrichten- und Moderations-Logs in einem Kanal.' },
+    say: { title: 'Nachricht senden', icon: '💬', desc: 'Schreibe eine Nachricht als NexBot und sieh vorher, wie sie im Chat aussieht.' },
     branding: { title: 'Branding', icon: '🎨', desc: 'Eigenes Logo und eigene GIF für Nachrichten und Verifizierung (Premium).' },
     premium: { title: 'Premium', icon: '⭐', desc: 'Premium-Status und freigeschaltete Funktionen.' },
     staff: { title: 'Rollen & Rechte', icon: '👑', desc: 'Dashboard-Rollen erstellen, Rechte festlegen und an Discord-Nutzer vergeben.' },
@@ -340,6 +341,7 @@
     else if (page === 'social') html = renderSocial();
     else if (page === 'premium') html = renderPremium();
     else if (page === 'branding') html = renderBranding();
+    else if (page === 'say') html = renderSay();
     else if (page === 'verification') html = renderFormPage('verification');
     else if (FORMS[page]) html = renderFormPage(page);
     box.innerHTML = html;
@@ -629,6 +631,77 @@
       card('Twitch-Abos', 'Livegänge werden alle 5 Minuten geprüft.', twList) +
       card('Twitch-Abo hinzufügen', '', twWarn + socialForm('twitch'))
     );
+  }
+
+  function sayChannels() {
+    return state.data.channels.filter((c) => [0, 5].includes(c.type));
+  }
+
+  function sayImageUrl() {
+    const b = state.data.branding || {};
+    return b.gifUrl || b.logoUrl || '/branding-default.gif';
+  }
+
+  function renderSay() {
+    const channels = sayChannels();
+    const first = channels[0]?.id || '';
+    const options = channels.length
+      ? channels.map((c) => `<option value="${esc(c.id)}">${c.type === 5 ? '📢' : '#'} ${esc(c.name)}</option>`).join('')
+      : '<option value="">Kein Textkanal vorhanden</option>';
+    const img = sayImageUrl();
+    const form = card(
+      'Nachricht schreiben',
+      'Die Nachricht wird als NexBot in den gewählten Kanal gesendet.',
+      `<div class="form-grid">
+        <div class="field"><label for="say-channel">Kanal</label><select id="say-channel" class="input" ${channels.length ? '' : 'disabled'}>${options}</select></div>
+        <div class="field full"><label for="say-text">Nachricht</label><textarea id="say-text" class="input" rows="5" maxlength="2000" placeholder="Schreibe hier deine Nachricht..."></textarea><p class="hint"><span id="say-count">0</span>/2000 Zeichen · Platzhalter und Emojis funktionieren wie in Discord.</p></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="button" data-action="say-send" ${channels.length ? '' : 'disabled'}>Nachricht senden</button></div>`,
+    );
+    const channelLabel = first ? `#${channels[0].name}` : '—';
+    const preview = card(
+      'Vorschau im Chat',
+      'So sieht deine Nachricht in Discord aus.',
+      `<div class="dc-preview">
+        <div class="dc-msg">
+          <img class="dc-avatar" src="/logo.webp" alt="NexBot">
+          <div class="dc-body">
+            <div class="dc-head"><span class="dc-name">NexBot</span><span class="dc-bot">BOT</span><span class="dc-time">Heute · <span id="say-preview-channel">${esc(channelLabel)}</span></span></div>
+            <div class="dc-text dc-placeholder" id="say-preview-text">Deine Nachricht erscheint hier…</div>
+            <div class="dc-embed"><img src="${esc(img)}" alt="Branding"></div>
+          </div>
+        </div>
+      </div>`,
+    );
+    return form + preview;
+  }
+
+  function discordText(value) {
+    let s = esc(value);
+    s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_\n]+)__/g, '<u>$1</u>');
+    s = s.replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    return s.replace(/\n/g, '<br>');
+  }
+
+  function updateSayPreview() {
+    const ta = $('say-text');
+    const el = $('say-preview-text');
+    if (!ta || !el) return;
+    const value = ta.value;
+    if (value) el.innerHTML = discordText(value);
+    else el.textContent = 'Deine Nachricht erscheint hier…';
+    el.classList.toggle('dc-placeholder', !value);
+    const count = $('say-count');
+    if (count) count.textContent = String(value.length);
+    const sel = $('say-channel');
+    const chLabel = $('say-preview-channel');
+    if (sel && chLabel) {
+      const opt = sel.options[sel.selectedIndex];
+      chLabel.textContent = opt ? opt.textContent.trim() : '—';
+    }
   }
 
   function renderBranding() {
@@ -993,6 +1066,21 @@
       return;
     }
 
+    if (act === 'say-send') {
+      const channelId = $('say-channel')?.value || '';
+      const text = $('say-text')?.value || '';
+      if (!channelId) return toast('Bitte einen Textkanal auswählen.', false);
+      if (!text.trim()) return toast('Bitte eine Nachricht schreiben.', false);
+      await run(btn, async () => {
+        const res = await action({ action: 'say.send', channelId, text });
+        toast(res.message || 'Nachricht gesendet.', true);
+        const ta = $('say-text');
+        if (ta) ta.value = '';
+        updateSayPreview();
+      });
+      return;
+    }
+
     if (act === 'branding-upload') {
       const kind = btn.dataset.kind;
       const input = $(`branding-${kind}-file`);
@@ -1146,6 +1234,12 @@
     state.page = META[hash] ? hash : 'overview';
 
     $('content').addEventListener('click', onClick);
+    $('content').addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'say-text') updateSayPreview();
+    });
+    $('content').addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'say-channel') updateSayPreview();
+    });
     $('side-nav').addEventListener('click', (e) => {
       const navBtn = e.target.closest('[data-nav]');
       if (!navBtn) return;
