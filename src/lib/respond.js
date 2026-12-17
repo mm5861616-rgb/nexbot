@@ -8,17 +8,46 @@ function guildIdFrom(target) {
 }
 
 /**
- * Haengt das Branding an eine Nachricht oder ein Interaction-Payload an.
+ * Setzt das Branding-Bild in das erste Embed (als Bild, sonst als Vorschaubild).
+ * Wenn die Nachricht noch kein Embed hat, wird ein kleines Bild-Embed angelegt.
+ * Steht die Datei schon im Embed (z. B. Logo im Verifizierungs-Panel), bleibt es so.
+ */
+function placeInEmbed(p, url) {
+  if (!Array.isArray(p.embeds) || !p.embeds.length) {
+    p.embeds = [{ color: 0x9c58f2, image: { url } }];
+    return;
+  }
+  const embed = p.embeds[0];
+  const json = typeof embed?.toJSON === 'function' ? embed.toJSON() : embed;
+  if (!json || typeof json !== 'object') return;
+  if (json.image?.url === url || json.thumbnail?.url === url) return;
+  if (!json.image?.url) {
+    if (typeof embed.setImage === 'function') embed.setImage(url);
+    else p.embeds[0] = { ...embed, image: { url } };
+  } else if (!json.thumbnail?.url) {
+    if (typeof embed.setThumbnail === 'function') embed.setThumbnail(url);
+    else p.embeds[0] = { ...embed, thumbnail: { url } };
+  }
+}
+
+/**
+ * Haengt das Branding an eine Nachricht oder ein Interaction-Payload an und
+ * zeigt es im Embed (nicht einzeln darunter).
  * Standard ist die NexBot-GIF. Auf Premium-Servern mit eigenem Branding wird
- * stattdessen die eigene GIF oder das eigene Logo angehaengt.
+ * stattdessen die eigene GIF oder das eigene Logo verwendet.
  */
 function withGif(payload, guildId) {
   const p = typeof payload === 'string' ? { content: payload } : { ...payload };
   const files = gifFiles(guildId);
+  let brandingFile = null;
   if (files.length) {
     const existing = new Set((p.files ?? []).map((f) => f && f.name).filter(Boolean));
     const add = files.filter((f) => !f.name || !existing.has(f.name));
     if (add.length) p.files = [...(p.files ?? []), ...add];
+    brandingFile = files.find((f) => p.files && p.files.includes(f)) || files[0];
+  }
+  if (brandingFile && brandingFile.name) {
+    placeInEmbed(p, `attachment://${brandingFile.name}`);
   }
   return p;
 }
