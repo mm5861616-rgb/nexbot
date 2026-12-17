@@ -43,6 +43,7 @@ const PERMISSIONS = [
   { key: 'social', label: 'Social Media' },
   { key: 'register', label: 'Registrierung' },
   { key: 'logging', label: 'Logging' },
+  { key: 'say', label: 'Nachrichten senden (/say)' },
   { key: 'branding', label: 'Eigenes Branding (Logo/GIF)' },
   { key: 'premium', label: 'Premium vergeben und beenden' },
   { key: 'staff', label: 'Rollen und Rechte verwalten' },
@@ -60,6 +61,7 @@ const ACTION_PERMS = {
   'social.remove': 'social',
   'reward.add': 'rewards',
   'reward.remove': 'rewards',
+  'say.send': 'say',
   'premium.grant': 'premium',
   'premium.revoke': 'premium',
 };
@@ -534,6 +536,18 @@ async function handleAction(client, session, guild, body, req, access = {}) {
   const g = store.getGuild(guild.id);
   const action = String(body.action || '');
 
+  if (action === 'say.send') {
+    const channel = guild.channels.cache.get(String(body.channelId || ''));
+    if (!channel || !TEXT_TYPES.includes(channel.type)) throw new HttpError(400, 'Bitte einen Textkanal auswählen.');
+    const text = cleanText(body.text, 2000, { required: true, label: 'Nachricht' });
+    try {
+      const msg = await send(channel, { content: text, allowedMentions: { parse: ['users', 'roles'] } });
+      return { ok: true, message: `Nachricht in #${channel.name} gesendet. [Zur Nachricht](${msg.url})` };
+    } catch (err) {
+      throw new HttpError(400, `Konnte nicht senden: ${err.message}`);
+    }
+  }
+
   if (action === 'panel.send') {
     const channel = guild.channels.cache.get(String(body.channelId || ''));
     if (!channel || !TEXT_TYPES.includes(channel.type)) throw new HttpError(400, 'Bitte einen Textkanal auswählen.');
@@ -856,6 +870,13 @@ function createApp(client) {
   app.get('/', (req, res) => res.sendFile(path.join(WEB_DIR, 'index.html')));
 
   app.get('/health', (req, res) => res.json({ ok: true, bot: client?.user ? 'online' : 'starting' }));
+
+  // Standard-GIF fuer die Chat-Vorschau im Dashboard
+  app.get('/branding-default.gif', (req, res) => {
+    const file = require('../lib/gif').resolveGif();
+    if (!file) return res.status(404).end();
+    res.type('image/gif').sendFile(file);
+  });
 
   app.get('/api/public', (req, res) => {
     const cid = clientId();
