@@ -10,6 +10,7 @@ const store = require('../lib/store');
 const { send } = require('../lib/respond');
 const { embed, parseDuration, newCaseId } = require('../lib/helpers');
 const { FEATURES, CEO_USER_ID, premiumSource, isCeo, isBotOwner } = require('../lib/premium');
+const branding = require('../lib/branding');
 const ticketMod = require('../commands/tickets');
 const protectionMod = require('../commands/protection');
 const registerMod = require('../commands/register');
@@ -42,6 +43,7 @@ const PERMISSIONS = [
   { key: 'social', label: 'Social Media' },
   { key: 'register', label: 'Registrierung' },
   { key: 'logging', label: 'Logging' },
+  { key: 'branding', label: 'Eigenes Branding (Logo/GIF)' },
   { key: 'premium', label: 'Premium vergeben und beenden' },
   { key: 'staff', label: 'Rollen und Rechte verwalten' },
 ];
@@ -382,7 +384,9 @@ function filterGuildPayload(payload, perms) {
   }
   if (allowed('team') && cfg.teamApplications !== undefined) config.teamApplications = cfg.teamApplications;
   config.counts = counts;
-  return { ...payload, config };
+  const out = { ...payload, config };
+  if (!allowed('branding')) delete out.branding;
+  return out;
 }
 
 function guildPayload(client, guild, perms) {
@@ -430,6 +434,7 @@ function guildPayload(client, guild, perms) {
       grantedBy: g.premium.grantedBy || null,
       features: FEATURES.map((f) => ({ name: f.name, description: f.description })),
     },
+    branding: branding.summary(guild.id),
     config: {
       welcome: g.welcome,
       logging: g.logging,
@@ -539,7 +544,7 @@ async function handleAction(client, session, guild, body, req, access = {}) {
       g.tickets.panelMessageId = msg.id;
     } else if (body.type === 'verification') {
       if (!g.verification.roleId) throw new HttpError(400, 'Lege zuerst die Verifizierungs-Rolle fest und drücke auf Speichern.');
-      msg = await send(channel, { embeds: [protectionMod.panel.embed(g.verification)], components: [protectionMod.panel.row()] });
+      msg = await send(channel, protectionMod.panel.payload(g.verification, guild.id));
       g.verification.channelId = channel.id;
       g.verification.messageId = msg.id;
     } else if (body.type === 'register') {
@@ -1064,6 +1069,57 @@ DISCORD_CLIENT_SECRET=dein-client-secret</pre><p>Die App-ID und das Client-Secre
     res.json(guildPayload(client, req.guild, req.access.perms));
   });
 
+  // Eigenes Branding (Logo/GIF) fuer Premium-Server
+  const rawImage = express.raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'], limit: '8mb' });
+  app.get('/api/guilds/:id/branding/:kind', requireApi, resolveGuild, (req, res) => {
+    const kind = req.params.kind;
+    if (!['logo', 'gif'].includes(kind)) return res.status(404).json({ error: 'Nicht gefunden.' });
+    if (!req.access.perms.has('branding')) return res.status(403).json({ error: 'Keine Berechtigung für das Branding.' });
+    if (!branding.isBrandingActive(req.guild.id)) return res.status(404).json({ error: 'Eigenes Branding ist nur mit Premium verfügbar.' });
+    const file = branding.fileInfo(req.guild.id, kind);
+    if (!file) return res.status(404).json({ error: 'Datei nicht gefunden.' });
+    const mime = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }[file.ext] || 'application/octet-stream';
+    res.set('Cache-Control', 'no-store');
+    res.type(mime).sendFile(file.path);
+  });
+
+  app.post('/api/guilds/:id/branding/:kind', requireApi, resolveGuild, rawImage, (req, res, next) => {
+    try {
+      const kind = req.params.kind;
+      if (!['logo', 'gif'].includes(kind)) throw new HttpError(400, 'Unbekannter Branding-Typ.');
+      if (!req.access.perms.has('branding')) throw new HttpError(403, 'Keine Berechtigung für das Branding.');
+      if (!branding.isBrandingActive(req.guild.id)) throw new HttpError(403, 'Eigenes Branding ist eine Premium-Funktion. Aktiviere zuerst Premium für diesen Server.');
+      try {
+        branding.saveBranding(req.guild.id, kind, req.body);
+      } catch (err) {
+        throw new HttpError(400, err.message || 'Upload fehlgeschlagen.');
+      }
+      res.json({
+        ok: true,
+        message: kind === 'logo' ? 'Logo wurde gespeichert.' : 'GIF wurde gespeichert.',
+        branding: branding.summary(req.guild.id),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.delete('/api/guilds/:id/branding/:kind', requireApi, resolveGuild, (req, res, next) => {
+    try {
+      const kind = req.params.kind;
+      if (!['logo', 'gif'].includes(kind)) throw new HttpError(400, 'Unbekannter Branding-Typ.');
+      if (!req.access.perms.has('branding')) throw new HttpError(403, 'Keine Berechtigung für das Branding.');
+      branding.deleteBranding(req.guild.id, kind);
+      res.json({
+        ok: true,
+        message: kind === 'logo' ? 'Logo wurde entfernt.' : 'GIF wurde entfernt.',
+        branding: branding.summary(req.guild.id),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/api/guilds/:id/settings/:section', requireApi, resolveGuild, async (req, res, next) => {
     try {
       if (!SETTINGS_SECTIONS.has(req.params.section) || !req.access.perms.has(req.params.section)) {
@@ -1122,6 +1178,7 @@ DISCORD_CLIENT_SECRET=dein-client-secret</pre><p>Die App-ID und das Client-Secre
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     if (err && err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Ungültige Anfrage.' });
+    if (err && err.type === 'entity.too.large') return res.status(413).json({ error: 'Die Datei ist zu groß.' });
     if (err instanceof HttpError || (err && err.status === 400)) return res.status(err.status || 400).json({ error: err.message });
     console.error('[NexBot] Dashboard-Fehler:', err);
     res.status(500).json({ error: 'Interner Serverfehler.' });
