@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – NexBot</title>
+  <link rel="icon" href="/logo.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="dash-body">
+<aside class="sidebar" id="sidebar">
+  <a class="brand sidebar-brand" href="/"><img src="/logo.webp" alt="NexBot Logo" class="brand-logo"><span>NexBot</span></a>
+  <div class="guild-switch">
+    <label for="guild-select">Server</label>
+    <select id="guild-select" class="input"></select>
+  </div>
+  <nav class="side-nav" id="side-nav"></nav>
+  <div class="side-foot">
+    <div class="user-chip">
+      <div id="user-avatar" class="avatar-fb"></div>
+      <div><strong id="user-name">…</strong><span id="user-role"></span></div>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="logout-btn" type="button">Abmelden</button>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="dash-main">
+  <header class="topbar">
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="Menü öffnen">☰</button>
+    <div>
+      <h1 id="page-title">Übersicht</h1>
+      <p id="page-desc" class="muted"></p>
+    </div>
+  </header>
+  <main id="content" class="content"><div class="content-inner"></div></main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/dashboard.js"></script>
+</body>
+</html>

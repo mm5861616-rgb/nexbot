@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NexBot – Der All-in-One Discord-Bot</title>
+  <meta name="description" content="NexBot ist der All-in-One Discord-Bot: Tickets, Moderation, Support, Teamverwaltung, Server-Schutz, Giveaways und ein Dashboard für alles.">
+  <link rel="icon" href="/logo.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="landing">
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="/"><img src="/logo.webp" alt="NexBot Logo" class="brand-logo"><span>NexBot</span></a>
+    <nav class="nav-links">
+      <a href="#funktionen">Funktionen</a>
+      <a href="#ablauf">So geht's</a>
+      <a href="#premium">Premium</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm" href="/dashboard">Anmelden</a>
+      <a class="btn btn-primary btn-sm" href="/dashboard">Dashboard öffnen</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="badge"><span class="dot"></span> All-in-One Discord-Bot · 17 Module · 41 Befehle</span>
+      <h1>Verwalte deine ganze Community <span class="grad">mit einem Bot.</span></h1>
+      <p class="lead">Tickets, Moderation, Team, Sicherheit, Giveaways und vieles mehr. Ein Bot, ein Dashboard – in wenigen Minuten startklar. Ohne Programmieren.</p>
+      <div class="hero-cta">
+        <a id="invite-top" class="btn btn-primary btn-lg" href="#" target="_blank" rel="noopener">Zu Discord hinzufügen</a>
+        <a class="btn btn-ghost btn-lg" href="/dashboard">Dashboard öffnen →</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong id="stat-guilds">0</strong><span>Server</span></div>
+        <div><strong id="stat-members">0</strong><span>Mitglieder</span></div>
+        <div><strong>17</strong><span>Module</span></div>
+        <div><strong>41</strong><span>Befehle</span></div>
+      </div>
+
+      <div class="preview">
+        <div class="preview-window">
+          <div class="mock-top">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="mock-url">NexBot · Dashboard</span>
+            <span></span>
+          </div>
+          <div class="mock-body">
+            <aside class="mock-side">
+              <div class="mock-guild"><span class="mock-avatar"></span> Mein Server</div>
+              <div class="mock-item active">📊 Übersicht</div>
+              <div class="mock-item">👋 Willkommen</div>
+              <div class="mock-item">🎫 Tickets</div>
+              <div class="mock-item">🛡️ Server-Schutz</div>
+              <div class="mock-item">📰 Neuigkeiten</div>
+              <div class="mock-item">⭐ Premium</div>
+            </aside>
+            <div class="mock-main">
+              <div class="mock-cards">
+                <div class="mock-card"><span>Offene Tickets</span><strong>3</strong><em>● Live</em></div>
+                <div class="mock-card"><span>Mitglieder</span><strong>1.284</strong></div>
+                <div class="mock-card"><span>Premium</span><strong>⭐ Aktiv</strong></div>
+              </div>
+              <div class="mock-panel">
+                <div class="mock-row"><span>🎫 Tickets</span><span class="pill on">Aktiv</span></div>
+                <div class="mock-row"><span>👋 Willkommen</span><span class="pill on">Aktiv</span></div>
+                <div class="mock-row"><span>🛡️ Server-Schutz</span><span class="pill on">Aktiv</span></div>
+                <div class="mock-row"><span>📰 Neuigkeiten</span><span class="pill">2 geplant</span></div>
+                <div class="mock-row"><span>💡 Vorschläge</span><span class="pill on">Aktiv</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="float-chip chip-a">✓ Automatisch gespeichert</div>
+          <div class="float-chip chip-b">🛡️ Anti-Raid aktiv</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="funktionen">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">Funktionen</span>
+        <h2>Alles, was dein Server braucht.</h2>
+        <p>17 Module in einem Bot. Alle Einstellungen findest du im Dashboard – Schalter, Kanäle, Rollen und Texte, ganz ohne Code.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card"><div class="feature-icon">🎫</div><h3>Tickets</h3><p>Ticket-Panel mit Kategorien, Übernehmen, Priorität, Transcripts und Feedback. Premium: bis zu 5000 Nachrichten im Transcript.</p></div>
+        <div class="feature-card"><div class="feature-icon">🔨</div><h3>Moderation</h3><p>Verwarnungen mit Warnstufen, Banns auf Zeit, Mutes, Kicks, Fälle und Moderations-Logs.</p></div>
+        <div class="feature-card"><div class="feature-icon">🎧</div><h3>Support</h3><p>Sprachkanal als Warteraum: Mitglieder warten und das Team holt sie in den Support.</p></div>
+        <div class="feature-card"><div class="feature-icon">🧑‍💼</div><h3>Teamverwaltung</h3><p>Bewerbungssystem mit eigenen Fragen, Bewertungs-Kanal, Team-Verwarnungen und Statistiken.</p></div>
+        <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Server-Schutz</h3><p>Raid-Erkennung, Join Gate, Honeypot-Kanal, Verifizierung und Notfall-Lockdown.</p></div>
+        <div class="feature-card"><div class="feature-icon">👋</div><h3>Willkommen</h3><p>Begrüßung, Abschied und Auto-Rolle für neue Mitglieder mit eigenen Texten.</p></div>
+        <div class="feature-card"><div class="feature-icon">📰</div><h3>Neuigkeiten</h3><p>Ankündigungen im Dashboard schreiben, planen und mit Ping in einen Kanal senden.</p></div>
+        <div class="feature-card"><div class="feature-icon">📋</div><h3>Logging</h3><p>Mitglieder, Nachrichten und Moderations-Aktionen in einem Log-Kanal sammeln.</p></div>
+        <div class="feature-card"><div class="feature-icon">💡</div><h3>Vorschläge</h3><p>Community-Vorschläge mit 👍/👎-Abstimmung und Thread-Diskussion.</p></div>
+        <div class="feature-card"><div class="feature-icon">🎉</div><h3>Giveaways <span class="tag premium">Premium-Design</span></h3><p>Giveaways mit Zeitraum, Gewinnern und optional eigenem Titel, Text, Farbe und Bild.</p></div>
+        <div class="feature-card"><div class="feature-icon">📈</div><h3>Server-Statistiken</h3><p>Mitgliederzahl und weitere Zähler als Kanäle automatisch aktuell halten.</p></div>
+        <div class="feature-card"><div class="feature-icon">🔊</div><h3>Private Sprachkanäle</h3><p>Mitglieder erstellen über einen Hub-Kanal ihren eigenen privaten Sprachkanal.</p></div>
+        <div class="feature-card"><div class="feature-icon">🏅</div><h3>Rewards</h3><p>Rolle als Belohnung, wenn ein Text im Discord-Status steht.</p></div>
+        <div class="feature-card"><div class="feature-icon">📺</div><h3>Social Media</h3><p>Benachrichtigungen für neue YouTube-Videos und Twitch-Livestreams mit Ping-Rolle.</p></div>
+        <div class="feature-card"><div class="feature-icon">🪪</div><h3>Registrierung</h3><p>Mitglieder registrieren sich mit ihrem Namen und bekommen automatisch Zugriff.</p></div>
+        <div class="feature-card"><div class="feature-icon">📊</div><h3>Dashboard</h3><p>Alle Module an einem Ort verwalten – mit Discord-Login und Server-Auswahl.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ablauf">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">So geht's</span>
+        <h2>In drei Schritten startklar.</h2>
+        <p>Kein Code, keine Konfigurationsdateien. Einladen, anmelden, einstellen.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3>Bot einladen</h3><p>Lade NexBot mit einem Klick auf deinen Discord-Server ein. Du brauchst dafür die Berechtigung „Server verwalten“.</p></div>
+        <div class="step"><div class="step-num">2</div><h3>Mit Discord anmelden</h3><p>Öffne das Dashboard und melde dich mit deinem Discord-Konto an. Du siehst nur Server, auf denen du Admin bist.</p></div>
+        <div class="step"><div class="step-num">3</div><h3>Module einstellen</h3><p>Wähle links ein Modul, stelle Kanäle, Rollen und Texte ein und drücke auf Speichern. Fertig!</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="premium">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">NexBot Premium</span>
+        <h2>Mehr Kontrolle für deinen Server.</h2>
+        <p>Die Basis-Module sind kostenlos. Premium schaltet Extras frei – pro Server aktivierbar.</p>
+      </div>
+      <div class="premium-wrap">
+        <div class="premium-box">
+          <h3>Was Premium bietet</h3>
+          <ul class="list-check">
+            <li><div><strong>Giveaway-Design</strong><small>Eigener Titel, Beschreibung, Farbe und Bild für jedes Giveaway.</small></div></li>
+            <li><div><strong>Erweiterte Ticket-Transcripts</strong><small>Bis zu 5000 Nachrichten im Transcript statt 500.</small></div></li>
+            <li><div><strong>Bevorzugte Behandlung</strong><small>Neue Premium-Funktionen kommen zuerst auf Premium-Server.</small></div></li>
+          </ul>
+        </div>
+        <div class="premium-side">
+          <div class="big">⭐</div>
+          <h3>Premium aktivieren</h3>
+          <p class="muted">Der Bot-Betreiber schaltet Premium für deinen Server mit <code>/premium grant</code> oder direkt im Dashboard frei. Server-Admin? Prüfe deinen Status mit <code>/premium status</code>.</p>
+          <a class="btn btn-primary" href="/dashboard">Status im Dashboard prüfen</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>Häufige Fragen</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Was kann ich im Dashboard machen?</summary>
+          <p>Im Dashboard siehst du alle deine Server, auf denen du Admin bist und auf denen NexBot ist. Für jeden Server kannst du alle Module einstellen: Willkommen, Tickets, Support, Team, Verifizierung, Server-Schutz, Vorschläge, Neuigkeiten, Social Media, Rewards, Private Sprachkanäle, Registrierung und Logging. Außerdem kannst du Panels senden und den Lockdown auslösen.</p>
+        </details>
+        <details>
+          <summary>Ist NexBot kostenlos?</summary>
+          <p>Ja. Alle Basis-Module sind kostenlos. Premium-Funktionen (Giveaway-Design und erweiterte Ticket-Transcripts) sind optional und werden vom Bot-Betreiber für einzelne Server freigeschaltet.</p>
+        </details>
+        <details>
+          <summary>Wie richte ich NexBot auf meinem Server ein?</summary>
+          <p>Lade den Bot auf deinen Server ein, öffne das Dashboard und melde dich mit Discord an. Wähle deinen Server aus und stelle die Module nach und nach ein. Panels für Tickets, Verifizierung und Bewerbungen sendest du direkt im Dashboard mit einem Klick.</p>
+        </details>
+        <details>
+          <summary>Braucht der Bot Administrator-Rechte?</summary>
+          <p>Für die meisten Module reichen die normalen Rechte. Am einfachsten ist die Einladung mit Administrator-Rechten, damit der Bot Kanäle, Rollen und Berechtigungen verwalten kann. Du kannst die Rechte aber auch einzeln vergeben.</p>
+        </details>
+        <details>
+          <summary>Wie plane ich eine Neuigkeit?</summary>
+          <p>Öffne im Dashboard das Modul „Neuigkeiten“. Wähle einen Kanal, schreibe Titel und Text und gib an, wann die Nachricht gesendet werden soll (z. B. <code>2h</code> oder <code>24.12.2026 18:00</code>). Optional kannst du eine Rolle pingen lassen.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <h2>Mach deinen Server besser.</h2>
+        <p>Starte jetzt mit NexBot – kostenlos und in wenigen Minuten eingerichtet.</p>
+        <div class="hero-cta">
+          <a id="invite-bottom" class="btn btn-primary btn-lg" href="#" target="_blank" rel="noopener">Zu Discord hinzufügen</a>
+          <a class="btn btn-ghost btn-lg" href="/dashboard">Zum Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><img src="/logo.webp" alt="NexBot Logo" class="brand-logo"><span>NexBot</span></a>
+        <p class="muted" style="margin-top: 12px; font-size: 14px; max-width: 340px;">Der All-in-One Discord-Bot für Tickets, Moderation, Team und Community – mit eigenem Dashboard.</p>
+      </div>
+      <div>
+        <h4>Links</h4>
+        <a href="/dashboard">Dashboard</a>
+        <a href="#funktionen">Funktionen</a>
+        <a href="#premium">Premium</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>Bot</h4>
+        <a id="invite-footer" href="#" target="_blank" rel="noopener">Bot einladen</a>
+        <a href="/dashboard">Anmelden</a>
+        <span class="muted" style="font-size: 13px; display: block; margin-top: 6px;" id="footer-version"></span>
+      </div>
+    </div>
+    <div class="footer-note">
+      <span>© <span id="year"></span> NexBot</span>
+      <span>Kein offizielles Discord-Produkt. Nicht mit Discord verbunden.</span>
+    </div>
+  </div>
+</footer>
+<script src="/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "nexbot",
+  "version": "1.0.0",
+  "description": "NexBot – All-in-One Discord Bot (Tickets, Moderation, Verifizierung, Giveaways, Logging u. v. m.)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node src/check.js",
+    "test": "node src/test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "express": "^5.3.0"
+  }
+}
