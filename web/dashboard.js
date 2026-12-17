@@ -8,7 +8,7 @@
   const NAV = [
     { group: 'Server', items: ['overview', 'welcome', 'tickets', 'support', 'team', 'verification', 'protection', 'moderation'] },
     { group: 'Community', items: ['suggestions', 'giveaways', 'serverstats', 'privatevoice', 'rewards', 'news', 'social'] },
-    { group: 'Sonstiges', items: ['register', 'logging', 'premium'] },
+    { group: 'Sonstiges', items: ['register', 'logging', 'branding', 'premium'] },
     { group: 'Administration', items: ['staff'] },
   ];
 
@@ -30,6 +30,7 @@
     social: { title: 'Social Media', icon: '📺', desc: 'YouTube- und Twitch-Benachrichtigungen.' },
     register: { title: 'Registrierung', icon: '🪪', desc: 'Mitglieder registrieren sich mit Namen und bekommen eine Rolle.' },
     logging: { title: 'Logging', icon: '📋', desc: 'Mitglieder-, Nachrichten- und Moderations-Logs in einem Kanal.' },
+    branding: { title: 'Branding', icon: '🎨', desc: 'Eigenes Logo und eigene GIF für Nachrichten und Verifizierung (Premium).' },
     premium: { title: 'Premium', icon: '⭐', desc: 'Premium-Status und freigeschaltete Funktionen.' },
     staff: { title: 'Rollen & Rechte', icon: '👑', desc: 'Dashboard-Rollen erstellen, Rechte festlegen und an Discord-Nutzer vergeben.' },
   };
@@ -338,6 +339,7 @@
     else if (page === 'news') html = renderNews();
     else if (page === 'social') html = renderSocial();
     else if (page === 'premium') html = renderPremium();
+    else if (page === 'branding') html = renderBranding();
     else if (page === 'verification') html = renderFormPage('verification');
     else if (FORMS[page]) html = renderFormPage(page);
     box.innerHTML = html;
@@ -627,6 +629,42 @@
       card('Twitch-Abos', 'Livegänge werden alle 5 Minuten geprüft.', twList) +
       card('Twitch-Abo hinzufügen', '', twWarn + socialForm('twitch'))
     );
+  }
+
+  function renderBranding() {
+    const prem = state.data.premium;
+    const b = state.data.branding || {};
+    if (!prem.active) {
+      return card(
+        'Eigenes Branding',
+        'Eigenes Logo und eigene GIF statt NexBot-Logo/GIF.',
+        '<div class="notice warn">🎨 Eigenes Branding ist eine Premium-Funktion. Aktiviere Premium für diesen Server, dann kannst du hier Logo und GIF hochladen. Das geht im Bereich <b>Premium</b> oder mit <code>/premium grant</code>.</div>',
+      );
+    }
+    const logoCard = card(
+      'Eigenes Logo',
+      'PNG, JPG oder WEBP, max. 2 MB. Erscheint als Vorschaubild im Verifizierungs-Panel und ersetzt die NexBot-GIF in Nachrichten, wenn keine eigene GIF gesetzt ist.',
+      `${
+        b.logo
+          ? `<div class="branding-preview-wrap"><img class="branding-preview" src="${esc(b.logoUrl)}" alt="Eigenes Logo"><div class="form-actions" style="margin-top:0"><button class="btn btn-danger" type="button" data-action="branding-remove" data-kind="logo">Logo entfernen</button></div></div>`
+          : '<p class="muted">Noch kein Logo hochgeladen.</p>'
+      }
+      <div class="form-grid" style="margin-top:14px"><div class="field full"><label for="branding-logo-file">Logo auswählen</label><input id="branding-logo-file" class="input" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
+      <div class="form-actions"><button class="btn btn-primary" type="button" data-action="branding-upload" data-kind="logo">Logo hochladen</button></div>`,
+    );
+    const gifCard = card(
+      'Eigene GIF',
+      'GIF-Datei, max. 8 MB. Ersetzt die NexBot-GIF in allen Nachrichten dieses Servers. Ohne Logo erscheint sie auch als Bild im Verifizierungs-Panel.',
+      `${
+        b.gif
+          ? `<div class="branding-preview-wrap"><img class="branding-preview" src="${esc(b.gifUrl)}" alt="Eigene GIF"><div class="form-actions" style="margin-top:0"><button class="btn btn-danger" type="button" data-action="branding-remove" data-kind="gif">GIF entfernen</button></div></div>`
+          : '<p class="muted">Noch keine GIF hochgeladen.</p>'
+      }
+      <div class="form-grid" style="margin-top:14px"><div class="field full"><label for="branding-gif-file">GIF auswählen</label><input id="branding-gif-file" class="input" type="file" accept="image/gif"></div></div>
+      <div class="form-actions"><button class="btn btn-primary" type="button" data-action="branding-upload" data-kind="gif">GIF hochladen</button></div>`,
+    );
+    const info = '<div class="notice info">Hochgeladenes Branding gilt nur für diesen Server. Ohne eigenes Branding hängt NexBot weiterhin seine eigene GIF an.</div>';
+    return info + logoCard + gifCard;
   }
 
   function renderPremium() {
@@ -951,6 +989,38 @@
       await run(btn, async () => {
         const res = await api('/api/staff/action', { method: 'POST', body: { action: 'user.unassign', userId: btn.dataset.user, roleId: btn.dataset.role } });
         await afterStaffChange(res.message);
+      });
+      return;
+    }
+
+    if (act === 'branding-upload') {
+      const kind = btn.dataset.kind;
+      const input = $(`branding-${kind}-file`);
+      const file = input && input.files && input.files[0];
+      if (!file) return toast(`Bitte zuerst eine ${kind === 'logo' ? 'Logo-Datei' : 'GIF-Datei'} auswählen.`, false);
+      await run(btn, async () => {
+        const res = await fetch(`/api/guilds/${state.guildId}/branding/${kind}`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': file.type || (kind === 'gif' ? 'image/gif' : 'image/png') },
+          body: await file.arrayBuffer(),
+        });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {}
+        if (!res.ok) throw new Error((data && data.error) || `Fehler ${res.status}`);
+        await refresh(data.message || 'Gespeichert.');
+      });
+      return;
+    }
+
+    if (act === 'branding-remove') {
+      const kind = btn.dataset.kind;
+      if (!confirm(`${kind === 'logo' ? 'Logo' : 'GIF'} wirklich entfernen?`)) return;
+      await run(btn, async () => {
+        const res = await api(`/api/guilds/${state.guildId}/branding/${kind}`, { method: 'DELETE' });
+        await refresh(res.message || 'Entfernt.');
       });
       return;
     }

@@ -36,6 +36,8 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; background: #0d0e10; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
 .container { width: min(1160px, 92vw); margin: 0 auto; }
 .muted { color: var(--muted); }
+.branding-preview-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.branding-preview { max-width: 220px; max-height: 160px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg); object-fit: contain; }
 .grad { background: linear-gradient(90deg, #5aa2ff, #8b5cf6 55%, #38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Buttons */
