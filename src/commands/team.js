@@ -402,7 +402,7 @@ module.exports = {
           withGif({
             embeds: [okEmbed(`Bewerbung **#${app.id}** von <@${app.userId}> wurde angenommen.${roleNote}`)],
             ...EPHEMERAL(),
-          }),
+          }, interaction.guild?.id),
         );
       },
     },

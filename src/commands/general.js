@@ -46,7 +46,7 @@ const helpCmd = {
       {
         name: '⭐ Premium',
         value:
-          '`/premium status` `/premium grant` `/premium revoke` `/premium list`\nPremium-Funktionen: Giveaway-Design (`/giveaway start` mit `titel`, `beschreibung`, `farbe`, `bild`) und erweiterte Ticket-Transcripts (bis 5000 Nachrichten).',
+          '`/premium status` `/premium grant` `/premium revoke` `/premium list`\nPremium-Funktionen: Eigenes Branding (Logo/GIF im Dashboard), Giveaway-Design (`/giveaway start` mit `titel`, `beschreibung`, `farbe`, `bild`) und erweiterte Ticket-Transcripts (bis 5000 Nachrichten).',
       },
       {
         name: '📋 Logging, Statistik & Sonstiges',

@@ -10,20 +10,41 @@ const store = require('../lib/store');
 const { embed, okEmbed, errEmbed, EPHEMERAL, parseDuration } = require('../lib/helpers');
 const { reply, defer, send } = require('../lib/respond');
 const { logEvent } = require('../lib/logs');
+const branding = require('../lib/branding');
 
 const raidJoins = new Map();
 
-function verificationEmbed(v) {
-  return embed(
+function verificationBranding(guildId) {
+  if (!guildId) return null;
+  const logo = branding.logoAttachment(guildId);
+  if (logo) return { thumbnail: logo.url, files: [logo.attachment] };
+  const custom = branding.brandingAttachment(guildId);
+  if (custom && custom.kind === 'gif') return { image: custom.url, files: [] };
+  return null;
+}
+
+function verificationEmbed(v, guildId) {
+  const e = embed(
     '✅ Verifizierung',
     v.text || 'Klicke auf den Button unten, um dich zu verifizieren und den Server freizuschalten.',
   );
+  const b = verificationBranding(guildId);
+  if (b && b.thumbnail) e.setThumbnail(b.thumbnail);
+  else if (b && b.image) e.setImage(b.image);
+  return e;
 }
 
 function verificationRow() {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('verify:click').setLabel('Verifizieren').setEmoji('✅').setStyle(ButtonStyle.Success),
   );
+}
+
+function verificationPayload(v, guildId) {
+  const b = verificationBranding(guildId);
+  const payload = { embeds: [verificationEmbed(v, guildId)], components: [verificationRow()] };
+  if (b && b.files.length) payload.files = b.files;
+  return payload;
 }
 
 function isProtectedAdmin(member) {
@@ -117,7 +138,7 @@ const verificationCmd = {
     const v = { channelId: channel.id, messageId: null, roleId: role.id, unverifiedRoleId: unverified ? unverified.id : null, text };
     await defer(interaction);
     try {
-      const msg = await send(channel, { embeds: [verificationEmbed(v)], components: [verificationRow()] });
+      const msg = await send(channel, verificationPayload(v, guild.id));
       v.messageId = msg.id;
       g.verification = v;
       store.save();
@@ -294,7 +315,7 @@ const protectionCmd = {
 
 module.exports = {
   commands: [verificationCmd, protectionCmd],
-  panel: { embed: verificationEmbed, row: verificationRow },
+  panel: { embed: verificationEmbed, row: verificationRow, payload: verificationPayload },
   lockdown: doLockdown,
   unlock: doUnlock,
   components: [
